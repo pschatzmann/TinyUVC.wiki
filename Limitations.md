@@ -1,5 +1,3 @@
-# Limitations
-
 - One camera (one UVCDevice) per device; no camera controls (brightness
   etc.) or still image capture are exposed to the host.
 - Bulk transfer only (no isochronous endpoint).

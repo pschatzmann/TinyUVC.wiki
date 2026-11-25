@@ -1,5 +1,3 @@
-# Desktop build and tests
-
 ```bash
 cmake -B build && cmake --build build -j && ctest --test-dir build --output-on-failure
 ./build/examples/desktop/webcam_simulation --format mjpeg --frames 60 --out cam.mjpeg

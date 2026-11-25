@@ -1,5 +1,3 @@
-# Configuration
-
 Compile-time limits (define before including, or as build flags):
 
 | Define | Default | Meaning |

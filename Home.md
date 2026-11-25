@@ -1,5 +1,3 @@
-# TinyUVC
-
 A header-only USB Video Class (UVC) device library for Arduino: it turns an
 ESP32-S2/S3/P4, a Raspberry Pi Pico (RP2040/RP2350) or an STM32 into a USB
 webcam.

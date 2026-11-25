@@ -1,5 +1,3 @@
-# Supported platforms
-
 | Platform | USB stack | Board settings |
 | --- | --- | --- |
 | ESP32-S2 / S3 / P4 | TinyUSB of the arduino-esp32 core (3.x) | USB Mode: **USB-OTG (TinyUSB)**, USB CDC On Boot: **Disabled** |

@@ -1,5 +1,3 @@
-# License
-
 TinyUVC is licensed under the
 [Apache License 2.0](https://github.com/pschatzmann/TinyUVC/blob/main/LICENSE).
 

@@ -1,5 +1,3 @@
-# Usage
-
 ## Plain frames
 
 ```cpp
