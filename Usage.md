@@ -74,6 +74,34 @@ AudioTools examples); on STM32 this needs the STM32FreeRTOS library.
 `setTimeout()` lets it wait for the USB transfer instead of dropping frames.
 `UVCVideoCopy` streams any `VideoFrameSource`.
 
+## PSRAM
+
+Frames passed to `writeFrame()` can be anywhere, also in PSRAM: they are
+copied payload by payload into the USB transfer buffer, which TinyUVC keeps
+in internal (DMA capable) RAM. That buffer is small (2 KB at full speed).
+
+Frame sized memory is taken from PSRAM where the board has it (ESP32 with
+Tools > PSRAM enabled, RP2350 boards with PSRAM):
+- **Camera frames** (`UVCCamera`): set `fb_location = CAMERA_FB_IN_PSRAM`
+  in the camera configuration (see the ESP32CameraWebcam example).
+- **`UVCVideoOutput`** keeps two frame buffers (one is sent while the next
+  is written). They grow to the size of the biggest frame and come from
+  PSRAM by default (`UVCMemoryType::Auto`, RAM if there is no PSRAM).
+  `setMemoryType(UVCMemoryType::RAMOnly)` or `UVCMemoryType::PSRAMOnly` forces one
+  of them, `reserve(maxFrameSize)` allocates both buffers up front and
+  `release()` frees them.
+- Your own buffers: `UVCMemory::alloc(size)` / `UVCMemory::free(p)`, or the
+  growing `UVCFrameBuffer`.
+
+```cpp
+UVCVideoOutput out(uvc, PixelFormat::MJPEG);
+
+void setup() {
+  ...
+  if (!out.reserve(60000)) Serial.println("not enough memory");
+}
+```
+
 ## Examples
 
 | Example | What it shows |
