@@ -130,9 +130,9 @@ void loop() {
 - Measured on an ESP32-S3 with the wireframe example: MJPEG 320x240 at
   11 fps, 640x480 at 3 fps (rendering and JPEG compression take the time,
   not USB).
-- With `WireFrame3D`, call `wireframe.setViewport(w, h)` and
-  `wireframe.begin()` after resizing the framebuffer: `setViewport()` alone
-  does not resize the depth buffer.
+- `WireFrame3D` follows a resized framebuffer by itself. With TinyGPU 0.4.1
+  and older call `wireframe.setViewport(w, h)` and `wireframe.begin()` after
+  the resize: there `setViewport()` does not resize the depth buffer.
 
 ## PSRAM
 
