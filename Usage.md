@@ -28,11 +28,19 @@ raw format (RGB565 in both byte orders, RGB888, BGR888, grayscale: they are
 converted to YUY2 while they are sent). The data must stay valid until
 `isReady()` is true again.
 
+## Integrations
+
+The integrations are in the `TinyUVC/` folder and are named after the
+library they connect: `TinyUVC/TinyCamera.h`, `TinyUVC/AudioTools.h` and
+`TinyUVC/TinyGPU.h`. Include `TinyUVC.h` before them: the Arduino IDE finds
+the library only by its main header.
+
 ## With TinyCamera
 
 ```cpp
 #include "TinyCameraPins.h"
-#include "TinyUVCCamera.h"
+#include "TinyUVC.h"
+#include "TinyUVC/TinyCamera.h"
 
 UVCDevice uvc;
 UVCCamera camera(uvc);
@@ -56,7 +64,8 @@ The camera is reconfigured when the host switches resolution or format.
 ```cpp
 #include "AudioTools.h"
 #include "AudioTools/Video/CodecJPEG.h"
-#include "TinyUVCAudioTools.h"
+#include "TinyUVC.h"
+#include "TinyUVC/AudioTools.h"
 
 UVCDevice uvc;
 UVCVideoOutput out(uvc, PixelFormat::MJPEG);
@@ -73,6 +82,57 @@ AudioTools examples); on STM32 this needs the STM32FreeRTOS library.
 `setPacing(true)` plays files at the frame rate the host selected,
 `setTimeout()` lets it wait for the USB transfer instead of dropping frames.
 `UVCVideoCopy` streams any `VideoFrameSource`.
+
+## With TinyGPU
+
+`UVCDisplayDriver` is a [TinyGPU](https://github.com/pschatzmann/TinyGPU)
+display driver whose display is the webcam: whatever you render into a
+TinyGPU framebuffer (2D drawing, text, sprites, `WireFrame3D`) and write
+with `writeData()` appears as video on the PC.
+
+```cpp
+#include "TinyJPEGEncoder.h"   // MJPEG on boards other than the ESP32
+#include "TinyUVC.h"
+#include "TinyUVC/TinyGPU.h"
+
+UVCDevice uvc;
+UVCDisplayDriver<RGB565> display(uvc);
+FrameBufferRGB565 framebuffer(320, 240, FontRGB565);
+
+void setup() {
+  display.addResolution(UVCFormat::MJPEG, 320, 240, 15);
+  display.addResolution(UVCFormat::YUY2, 160, 120, 15);
+  display.begin();
+  framebuffer.begin();
+}
+
+void loop() {
+  // the host chooses the resolution: follow it
+  if (display.sizeChanged(framebuffer.width(), framebuffer.height()))
+    framebuffer.resize(display.width(), display.height());
+  framebuffer.clear(RGB565(255, 255, 255));
+  ...                                // draw
+  display.writeData(framebuffer);    // paced to the host's frame rate
+}
+```
+
+- The framebuffer is copied (YUY2) or compressed (MJPEG) into a buffer in
+  PSRAM where available, so the next frame is rendered while the previous
+  one is sent. `writeData()` waits for the frame interval the host selected
+  (`setPacing(false)` switches that off).
+- MJPEG is compressed with the JPEG encoder of esp32-camera on the ESP32
+  (comes with the core) and with
+  [TinyJPEG](https://github.com/pschatzmann/TinyJPEG) elsewhere: include
+  `TinyJPEGEncoder.h` before `TinyUVC/TinyGPU.h`, and define `JE_MAX_WIDTH`
+  for frames wider than 320 pixels.
+- Partial updates (e.g. from GUI libraries): `writeData(surface, x, y)`
+  composes the frame, `flush()` sends it.
+- Measured on an ESP32-S3 with the wireframe example: MJPEG 320x240 at
+  11 fps, 640x480 at 3 fps (rendering and JPEG compression take the time,
+  not USB).
+- With `WireFrame3D`, call `wireframe.setViewport(w, h)` and
+  `wireframe.begin()` after resizing the framebuffer: `setViewport()` alone
+  does not resize the depth buffer.
 
 ## PSRAM
 
@@ -112,4 +172,5 @@ void setup() {
 | [STM32CameraWebcam](https://github.com/pschatzmann/TinyUVC/tree/main/examples/STM32CameraWebcam) | WeAct STM32H750 + OV7725 via DCMI |
 | [AudioToolsJpegWebcam](https://github.com/pschatzmann/TinyUVC/tree/main/examples/AudioToolsJpegWebcam) | Software JPEG compression with `MJPEGEncoder` -> `UVCVideoOutput` |
 | [AudioToolsAviWebcam](https://github.com/pschatzmann/TinyUVC/tree/main/examples/AudioToolsAviWebcam) | Plays an MJPEG AVI from SD as webcam picture (`DemuxerAVI`) |
+| [TinyGPUWireframeWebcam](https://github.com/pschatzmann/TinyUVC/tree/main/examples/TinyGPUWireframeWebcam) | TinyGPU's rotating wireframe cube as webcam picture (`UVCDisplayDriver`) |
 | [desktop/webcam_simulation](https://github.com/pschatzmann/TinyUVC/blob/main/examples/desktop/webcam_simulation.cpp) | The whole chain on the PC, see [Desktop](Desktop) |

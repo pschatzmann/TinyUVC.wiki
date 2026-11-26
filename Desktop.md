@@ -4,10 +4,12 @@ cmake -B build && cmake --build build -j && ctest --test-dir build --output-on-f
 ffplay -f mjpeg cam.mjpeg
 ```
 
-TinyCamera, TinyJPEG and arduino-audio-tools are taken from sibling folders
-(your Arduino `libraries` folder) or downloaded. Point to other local
-checkouts with `-DTINYUVC_TINYCAMERA_DIR=<path>` and
-`-DTINYUVC_AUDIO_TOOLS_DIR=<path>`. `-DTINYUVC_SANITIZE=ON`
+TinyCamera, TinyJPEG, arduino-audio-tools and TinyGPU are taken from
+sibling folders (your Arduino `libraries` folder) or downloaded. Point to
+other local checkouts with `-DTINYUVC_TINYCAMERA_DIR=<path>`,
+`-DTINYUVC_AUDIO_TOOLS_DIR=<path>` and `-DTINYUVC_TINYGPU_DIR=<path>`;
+switch integrations off with `-DTINYUVC_WITH_TINYCAMERA=OFF`,
+`-DTINYUVC_WITH_AUDIO_TOOLS=OFF` or `-DTINYUVC_WITH_TINYGPU=OFF`. `-DTINYUVC_SANITIZE=ON`
 builds with address/undefined behavior sanitizers.
 
 ## How it works
@@ -61,7 +63,10 @@ ctest --test-dir build --output-on-failure
 | `control` | descriptors (full/high speed, with/without CDC), probe/commit, error codes |
 | `streaming` | MJPEG frames of all critical sizes (packet and payload boundaries), YUY2 from every pixel format, rejected frames, stop/restart mid-frame, failing transfers, time stamps |
 | `camera` | `UVCCamera` with TinyCamera's test pattern: YUY2, MJPEG, host switching resolution and format, frame pacing |
-| `audiotools` | `UVCVideoOutput`, `UVCVideoCopy`, `MJPEGEncoder` -> webcam |
+| `memory` | `UVCMemory` and `UVCFrameBuffer` (PSRAM/RAM selection, growing buffers) |
+| `multi_tu` | `TinyUVC.h` in two `.cpp` files (`TINYUVC_NO_APP_DRIVER`) |
+| `audiotools` | `UVCVideoOutput` (incl. frame buffers, `reserve()`/`release()`), `UVCVideoCopy`, `MJPEGEncoder` -> webcam |
+| `tinygpu` | `UVCDisplayDriver`: TinyGPU surfaces as YUY2 and MJPEG, host switching resolution and format, partial writes, pacing |
 
 The `webcam_simulation` program writes what the simulated host receives to
 a file:

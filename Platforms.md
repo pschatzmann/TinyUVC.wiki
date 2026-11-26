@@ -17,7 +17,8 @@ Library by defining `TINYUVC_USE_ADAFRUIT_TINYUSB`.
 Verified on hardware with a Linux host (ffmpeg/V4L2, VLC, Cheese and
 guvcview):
 - **ESP32-S3** + OV5640: YUY2 test pattern, MJPEG from `MJPEGEncoder`, the
-  camera as MJPEG at 320x240 and 640x480 (15 fps), repeated stream start/stop
+  camera as MJPEG at 320x240 and 640x480 (15 fps), repeated stream start/stop;
+  TinyGPU wireframe cube as MJPEG (320x240 at 11 fps, 640x480 at 3 fps)
 - **Raspberry Pi Pico (RP2040)** with Adafruit TinyUSB: YUY2 test pattern
   at 15 fps next to the USB serial port, repeated stream start/stop; a one
   hour soak test of 48600 frames and 540 open/close cycles without a single
